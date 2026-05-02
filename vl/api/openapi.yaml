@@ -6,11 +6,11 @@ info:
   contact:
     url: https://github.com/andreax79/ServerlessNabaztag
 servers:
-  - url: http://{nabaztag_ip}
+  - url: http://192.168.4.105
     description: Local Nabaztag device
     variables:
       nabaztag_ip:
-        default: 192.168.1.100
+        default: 192.168.4.101
         description: The IP address of your Nabaztag rabbit.
 paths:
   /taichi:
@@ -348,6 +348,42 @@ paths:
             application/json:
               schema:
                 type: object
+  /config:
+    get:
+      summary: Get current configuration
+      tags: [System]
+      description: Returns the current configuration of the Nabaztag as a JSON object.
+      responses:
+        '200':
+          description: A JSON object with the device's configuration.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  language:
+                    type: string
+                    enum: [uk, it, fr, es, de]
+                  city_code:
+                    type: string
+                  dst:
+                    type: integer
+                    enum: [0, 1]
+                  latitude:
+                    type: string
+                  longitude:
+                    type: string
+                  wake_up:
+                    type: integer
+                    minimum: 0
+                    maximum: 23
+                  go_to_bed:
+                    type: integer
+                    minimum: 0
+                    maximum: 23
+                  taichi_freq:
+                    type: integer
+                    enum: [0, 40, 80, 255]
   /animations:
     get:
       summary: Get service animations

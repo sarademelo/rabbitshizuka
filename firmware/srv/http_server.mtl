@@ -169,6 +169,24 @@ fun http_get_json_status sock args=
 ;;
 
 /**
+ * Retrieve the configuration as a JSON object.
+ */
+fun http_get_json_config sock args=
+    http_send_content_and_close sock "application/json"
+    strcatlist
+        "{\n"::
+            (json_str "language" config_get_lang) :: ",\n" ::
+            (json_str "city_code" config_get_city_code) :: ",\n" ::
+            (json_int "dst" config_get_dst) :: ",\n" ::
+            (json_str "latitude" config_get_latitude) :: ",\n" ::
+            (json_str "longitude" config_get_longitude) :: ",\n" ::
+            (json_int "wake_up" config_get_wake_up) :: ",\n" ::
+            (json_int "go_to_bed" config_get_go_to_bed) :: ",\n" ::
+            (json_int "taichi_freq" config_get_taichi_freq) :: "\n" ::
+        "}" :: nil
+;;
+
+/**
  * Retrieve the tasks list as a JSON object.
  */
 fun http_get_json_tasks sock args =
@@ -571,6 +589,7 @@ fun http_server_process_request req sock=
         else if !strcmp path "/reboot" then http_get_reboot sock args // reboot
         else if !strcmp path "/surprise" then http_get_surprise sock args // surprise
         else if !strcmp path "/status" then http_get_json_status sock args // status
+        else if !strcmp path "/config" then http_get_json_config sock args // config
         else if !strcmp path "/tasks" then http_get_json_tasks sock args // tasks
         else if !strcmp path "/arp" then http_get_json_arp_table sock args // arp table
         else if !strcmp path "/timezones" then http_get_timezones sock args // timezones

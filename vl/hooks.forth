@@ -1,15 +1,12 @@
-: on-click ( -- )  \ Click hook
-nil "time=" :: time-ms :: str-join  \ payload
-nil server-url @ :: "/hooks/click.php" :: str-join  \ url
-http-post
-drop drop ;
+: on-click ( -- )  \ Click hook: say the current time
+sleeping? invert if
+  nil get-hour :: ":" :: get-minute :: str-join
+  say
+then ;
 
-: on-dbl-click ( -- )  \ Double click hook
+: on-dbl-click ( -- )  \ Double click hook: play a random note
 play-midi-ack
-nil "time=" :: time-ms :: str-join  \ payload
-nil server-url @ :: "/hooks/dblclick.php" :: str-join  \ url
-http-post
-drop drop ;
+-1 play-midi ;
 
 : on-ears ( -- )  \ Ears hook
 play-midi-acquired
@@ -37,9 +34,25 @@ nil server-url @ :: "/hooks/rfid.php" :: str-join  \ url
 http-post
 drop drop ;
 
+: voicerss-lang ( -- lang )  \ Map firmware language code to VoiceRSS hl format
+language @
+dup "uk" = if drop "en-gb" exit then
+dup "it" = if drop "it-it" exit then
+dup "fr" = if drop "fr-fr" exit then
+dup "es" = if drop "es-es" exit then
+dup "de" = if drop "de-de" exit then
+dup "pt" = if drop "pt-pt" exit then
+;
+
 : say ( text --  )  \ Text to speech
-sleeping? invert if  \ if not sleeping
-url-encode >r
-nil "http://translate.google.com/translate_tts?ie=UTF-8&total=1&idx=0&textlen=32&client=tw-ob&tl=" :: language @ :: "&q=" :: r> :: str-join \ url
-play-url
+sleeping? if
+  drop
+else
+  voicerss-key @ nil <> if
+    url-encode >r
+    nil "http://api.voicerss.org/?key=" :: voicerss-key @ :: "&hl=" :: voicerss-lang :: "&src=" :: r> :: "&c=MP3" :: str-join
+    play-url
+  else
+    drop
+  then
 then ;
